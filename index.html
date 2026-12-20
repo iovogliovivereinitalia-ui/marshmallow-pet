@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ただ、マシュマロをなでるだけ | ひだまりアトリエ</title>
+  <!-- Google Fonts: 柔らかく丸みのある日本語フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --mocha: #6F4E37;
+      --mocha-soft: #8D6E59;
+      --cream: #FAF6F0;
+      --sage: #7D9D85;
+      --sage-dark: #688770;
+      --terracotta: #C87A5A;
+      --bg-gradient: linear-gradient(160deg, #FFFDF9 0%, #FAF6F0 45%, #F2E6D6 100%);
+      --light-overlay: rgba(255, 224, 150, 0.08);
+      --sunbeam-color: rgba(255, 224, 150, 0.35);
+      --text-color: #6F4E37;
+      --sub-text: #8D6E59;
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --border-soft: rgba(111, 78, 55, 0.14);
+    }
+
+    /* 時間帯テーマ（背景とフレーム上の薄い光フィルター） */
+    body[data-time="morning"] {
+      --bg-gradient: linear-gradient(160deg, #FFFDF7 0%, #F4F7F2 45%, #EBF2E8 100%);
+      --light-overlay: rgba(255, 248, 214, 0.14);
+      --sunbeam-color: rgba(255, 245, 200, 0.45);
+      --text-color: #5A4A3A;
+      --sub-text: #7A7265;
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --border-soft: rgba(90, 74, 58, 0.14);
+    }
+
+    body[data-time="noon"] {
+      --bg-gradient: linear-gradient(160deg, #FFFDF9 0%, #FAF6F0 45%, #F3E5D0 100%);
+      --light-overlay: rgba(255, 232, 180, 0.06);
+      --sunbeam-color: rgba(255, 218, 128, 0.38);
+      --text-color: #6F4E37;
+      --sub-text: #8D6E59;
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --border-soft: rgba(111, 78, 55, 0.14);
+    }
+
+    body[data-time="evening"] {
+      --bg-gradient: linear-gradient(160deg, #FCECD9 0%, #F4D2B8 48%, #DFB39A 100%);
+      --light-overlay: rgba(255, 148, 77, 0.18);
+      --sunbeam-color: rgba(255, 165, 100, 0.34);
+      --text-color: #5D3B2C;
+      --sub-text: #7E5544;
+      --card-bg: rgba(255, 247, 238, 0.78);
+      --border-soft: rgba(93, 59, 44, 0.16);
+    }
+
+    body[data-time="night"] {
+      --bg-gradient: linear-gradient(160deg, #2D2A32 0%, #3A343D 50%, #262229 100%);
+      --light-overlay: rgba(34, 30, 52, 0.36);
+      --sunbeam-color: rgba(255, 210, 140, 0.14);
+      --text-color: #F2E9DF;
+      --sub-text: #CBBCAE;
+      --card-bg: rgba(58, 52, 61, 0.72);
+      --border-soft: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      transition: background 1.2s ease, color 0.8s ease;
+    }
+
+    /* 陽だまりの光（斜めに差し込むやわらかい光） */
+    .sunbeam {
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 28% 22%, var(--sunbeam-color) 0%, transparent 64%);
+      animation: breatheLight 10s ease-in-out infinite;
+      transition: background 1.2s ease;
+      z-index: 0;
+    }
+
+    @keyframes breatheLight {
+      0%, 100% { opacity: 0.75; transform: scale(1) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.04) rotate(1deg); }
+    }
+
+    /* マシュマロのゆったりした呼吸パルス */
+    .cat-frame-breath {
+      animation: catBreathe 4.8s ease-in-out infinite;
+      transform-origin: center center;
+    }
+
+    @keyframes catBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    /* 速く撫でられた時のやさしい身じろぎ */
+    .cat-wiggle {
+      animation: catWiggle 0.45s ease;
+    }
+
+    @keyframes catWiggle {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-3px) rotate(-0.6deg); }
+      75% { transform: translateX(3px) rotate(0.6deg); }
+    }
+
+    /* 差分画像のなめらかなクロスフェード */
+    .cat-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+
+    .cat-img.is-active {
+      opacity: 1;
+    }
+
+    /* 時間帯フィルターオーバーレイ */
+    .time-filter-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--light-overlay);
+      transition: background 1.2s ease;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* ふわりと浮かぶハートや光の粒 */
+    .floating-particle {
+      position: fixed;
+      pointer-events: none;
+      animation: floatUp 1.9s ease-out forwards;
+      z-index: 30;
+      text-shadow: 0 2px 8px rgba(255, 255, 255, 0.7);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+      20% { opacity: 0.95; transform: translate(-50%, -18px) scale(1.08); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--drift, 0px)), -74px) scale(0.85); }
+    }
+
+    /* ガラス調のボタン・ピル */
+    .glass-pill {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      transition: all 0.25s ease;
+    }
+
+    .glass-pill:hover {
+      box-shadow: 0 6px 18px rgba(111, 78, 55, 0.12);
+    }
+
+    /* 選択できるコードテキスト */
+    .selectable-code {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body data-time="noon" class="flex flex-col justify-between items-center relative">
+
+  <!-- 陽だまりの光レイヤー -->
+  <div class="sunbeam"></div>
+
+  <!-- 上部バー：時間帯切替（左上） ＆ ゴロゴロ音ON/OFF（右上） -->
+  <header class="w-full max-w-2xl px-4 sm:px-6 pt-4 sm:pt-6 pb-2 flex items-center justify-between z-10">
+    <!-- 時間帯セレクター -->
+    <div class="glass-pill rounded-full p-1 flex items-center gap-0.5 sm:gap-1 shadow-sm" role="group" aria-label="時間帯の光">
+      <button type="button" data-set-time="morning" class="time-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all" aria-label="朝">朝</button>
+      <button type="button" data-set-time="noon" class="time-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all" aria-label="昼">昼</button>
+      <button type="button" data-set-time="evening" class="time-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all" aria-label="夕">夕</button>
+      <button type="button" data-set-time="night" class="time-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all" aria-label="夜">夜</button>
+    </div>
+
+    <!-- ゴロゴロ音ON/OFF -->
+    <button id="sound-toggle" type="button" class="glass-pill rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-xs font-medium shadow-sm active:scale-95" aria-pressed="false">
+      <span id="sound-icon" aria-hidden="true">🔇</span>
+      <span id="sound-label">ゴロゴロ音 OFF</span>
+    </button>
+  </header>
+
+  <!-- 中央メインステージ：16:9 水彩フレーム -->
+  <main class="flex-1 w-full max-w-2xl flex flex-col items-center justify-center px-4 sm:px-6 py-4 z-10 relative">
+
+    <!-- タイトル -->
+    <h1 class="text-lg sm:text-xl font-bold tracking-wide mb-1 text-center">
+      ただ、マシュマロをなでるだけ
+    </h1>
+    <p class="text-xs opacity-65 tracking-widest mb-4 sm:mb-5 text-center">
+      ひだまりアトリエの小さな休息
+    </p>
+
+    <!-- マシュマロ撫でエリア（16:9 ワイドフレーム） -->
+    <div id="pet-wrapper" class="w-full cat-frame-breath">
+      <div
+        id="pet-zone"
+        class="relative w-full aspect-video rounded-3xl overflow-hidden shadow-[0_14px_38px_rgba(111,78,55,0.16)] border-2 border-white/80 cursor-pointer touch-none"
+        style="background: linear-gradient(145deg, #FFFDF9 0%, #F4E9DA 100%);"
+        aria-label="茶トラ猫のマシュマロ。ゆっくりなでられます。"
+      >
+        <!-- 3枚の水彩差分イラスト（同じフォルダに配置して自動クロスフェード） -->
+        <img id="img-normal" src="marshmallow_normal.jpg" alt="毛布の上で気持ちよさそうに眠るマシュマロ" class="cat-img is-active" draggable="false" />
+        <img id="img-happy" src="marshmallow_happy.jpg" alt="目を細めてゴロゴロと喜ぶマシュマロ" class="cat-img" draggable="false" />
+        <img id="img-ticklish" src="marshmallow_ticklish.jpg" alt="少し耳を伏せて驚いたマシュマロ" class="cat-img" draggable="false" />
+
+        <!-- 画像が未配置の環境で表示する温かいフォールバックSVG -->
+        <div id="fallback-stage" class="hidden absolute inset-0 flex flex-col items-center justify-center px-4 text-center z-[2]" style="background: linear-gradient(155deg, #FFFDF8 0%, #F6EBDD 100%);">
+          <svg id="fallback-svg" viewBox="0 0 360 220" class="w-56 sm:w-64 h-auto drop-shadow-sm mb-1" aria-hidden="true">
+            <defs>
+              <radialGradient id="cushionGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#E7EDE6"/>
+                <stop offset="70%" stop-color="#C8D7C9"/>
+                <stop offset="100%" stop-color="#A6BFA9"/>
+              </radialGradient>
+              <radialGradient id="catBodyGrad" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FAD3A5"/>
+                <stop offset="65%" stop-color="#EBA96B"/>
+                <stop offset="100%" stop-color="#D68C4E"/>
+              </radialGradient>
+            </defs>
+            <!-- クッション -->
+            <ellipse cx="180" cy="176" rx="118" ry="32" fill="url(#cushionGrad)" />
+            <!-- 丸まった体 -->
+            <ellipse cx="188" cy="144" rx="76" ry="40" fill="url(#catBodyGrad)" />
+            <!-- 背中のトラ縞 -->
+            <path d="M 180 106 Q 186 120 178 128" fill="none" stroke="#B86B32" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
+            <path d="M 202 108 Q 208 122 198 132" fill="none" stroke="#B86B32" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
+            <!-- 頭 -->
+            <path d="M 96 110 L 90 74 L 122 94 Z" fill="#EBA96B" stroke="#DF9656" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M 152 94 L 182 74 L 176 110 Z" fill="#EBA96B" stroke="#DF9656" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="136" cy="130" rx="48" ry="38" fill="url(#catBodyGrad)" />
+            <ellipse cx="136" cy="142" rx="24" ry="15" fill="#FFF9F0" opacity="0.9"/>
+            <!-- ほっぺ -->
+            <ellipse id="fb-cheek-l" cx="106" cy="139" rx="9" ry="5" fill="#F09EA7" opacity="0.25" style="transition: opacity 0.4s ease;"/>
+            <ellipse id="fb-cheek-r" cx="166" cy="139" rx="9" ry="5" fill="#F09EA7" opacity="0.25" style="transition: opacity 0.4s ease;"/>
+            <!-- 目の表情（通常 / 幸せ / くすぐったい） -->
+            <g id="fb-eyes-normal" style="transition: opacity 0.25s ease;">
+              <path d="M 110 128 Q 118 134 126 128" fill="none" stroke="#6F4E37" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 146 128 Q 154 134 162 128" fill="none" stroke="#6F4E37" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g id="fb-eyes-happy" opacity="0" style="transition: opacity 0.25s ease;">
+              <path d="M 110 130 Q 118 122 126 130" fill="none" stroke="#6F4E37" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M 146 130 Q 154 122 162 130" fill="none" stroke="#6F4E37" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+            <g id="fb-eyes-ticklish" opacity="0" style="transition: opacity 0.25s ease;">
+              <path d="M 112 125 L 123 130 L 112 134" fill="none" stroke="#6F4E37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 160 125 L 149 130 L 160 134" fill="none" stroke="#6F4E37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- 鼻と口 -->
+            <ellipse cx="136" cy="137" rx="3.8" ry="2.5" fill="#C87A5A"/>
+            <path d="M 129 144 Q 132.5 148 136 143 Q 139.5 148 143 144" fill="none" stroke="#6F4E37" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <p class="text-[11px] leading-relaxed px-3 py-1.5 rounded-2xl" style="background: rgba(255,255,255,0.72); color: #6F4E37;">
+            プレビュー表示中（同じフォルダに<br class="sm:hidden">
+            <code>marshmallow_normal.jpg</code> / <code>marshmallow_happy.jpg</code> / <code>marshmallow_ticklish.jpg</code><br class="sm:hidden">
+            を置くと水彩イラストに切り替わります）
+          </p>
+        </div>
+
+        <!-- 時間帯の光フィルター -->
+        <div class="time-filter-overlay"></div>
+      </div>
+    </div>
+
+    <!-- さりげない状態・ひとことメッセージ -->
+    <p id="status-message" class="mt-5 text-sm sm:text-[15px] font-medium opacity-85 text-center transition-opacity duration-500 min-h-[1.6rem]">
+      何もしない時間でも、大丈夫。
+    </p>
+    <p id="pet-hint" class="text-xs opacity-55 mt-1 text-center transition-opacity duration-700">
+      ゆっくり、なでてみてね
+    </p>
+  </main>
+
+  <!-- 下部エリア：オープンチャットへの優しい扉 -->
+  <footer class="w-full max-w-2xl px-4 pb-16 sm:pb-20 pt-2 flex flex-col items-center z-10 text-center">
+    <button
+      id="open-atelier-btn"
+      type="button"
+      class="glass-pill rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium shadow-sm active:scale-95 flex items-center gap-2"
+    >
+      <span aria-hidden="true">☕</span>
+      <span>モカとラテのひだまりアトリエへ</span>
+    </button>
+  </footer>
+
+  <!-- オープンチャット案内モーダル -->
+  <div
+    id="atelier-modal"
+    class="fixed inset-0 bg-black/35 backdrop-blur-sm flex items-center justify-center p-5 opacity-0 pointer-events-none transition-opacity duration-300 z-50"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="w-full max-w-sm rounded-3xl p-6 sm:p-7 shadow-2xl text-center border" style="background: #FAF6F0; color: #6F4E37; border-color: rgba(111, 78, 55, 0.14);">
+      <p class="text-2xl mb-2" aria-hidden="true">☕🐾</p>
+      <h2 id="modal-title" class="text-base font-bold leading-snug mb-3">
+        モカとラテのひだまりアトリエ｜<br>一緒にアプリをつくる部屋
+      </h2>
+      <p class="text-xs sm:text-[13px] leading-relaxed opacity-85 mb-5">
+        みるだけ（ROM専）でも大丈夫です。<br>
+        よかったら、ゆっくりしに来てくださいね。
+      </p>
+
+      <!-- 参加コード＋ワンタップコピー -->
+      <div class="rounded-2xl p-3.5 mb-5 border text-left" style="background: rgba(255, 255, 255, 0.85); border-color: rgba(111, 78, 55, 0.14);">
+        <p class="text-[11px] font-medium opacity-70 mb-1.5">参加コード</p>
+        <div class="flex items-center justify-between gap-2">
+          <code id="join-code" class="selectable-code text-base font-bold tracking-wider" style="color: #6F4E37;">hidamari</code>
+          <button
+            id="copy-code-btn"
+            type="button"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold text-white shadow-sm transition-all active:scale-95"
+            style="background: #7D9D85;"
+          >
+            コピー
+          </button>
+        </div>
+        <p id="copy-feedback" class="text-[11px] font-medium mt-1.5 min-h-[1rem] opacity-0 transition-opacity duration-300" style="color: #688770;">
+          コピーしました！
+        </p>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="flex flex-col gap-2.5">
+        <a
+          href="https://line.me/ti/g2/2X0sUcmlhh4R8xx-UTesKCplXbZVQd49ENMvjA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3 rounded-full text-sm font-bold text-white shadow-md transition-transform active:scale-95 block"
+          style="background: #7D9D85;"
+        >
+          オープンチャットをひらく
+        </a>
+        <button
+          id="close-modal-btn"
+          type="button"
+          class="w-full py-2.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-opacity"
+        >
+          もどる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // --- 状態管理 ---
+      let isPetting = false;
+      let lastX = 0;
+      let lastY = 0;
+      let lastTime = 0;
+      let smoothedSpeed = 0;
+      let idleTimer = null;
+      let particleCooldown = 0;
+      let currentMood = 'normal'; // 'normal' | 'happy' | 'ticklish'
+
+      // --- 要素参照 ---
+      const petZone = document.getElementById('pet-zone');
+      const petWrapper = document.getElementById('pet-wrapper');
+      const statusMsg = document.getElementById('status-message');
+      const petHint = document.getElementById('pet-hint');
+      const imgNormal = document.getElementById('img-normal');
+      const imgHappy = document.getElementById('img-happy');
+      const imgTicklish = document.getElementById('img-ticklish');
+      const fallbackStage = document.getElementById('fallback-stage');
+      const fbEyesNormal = document.getElementById('fb-eyes-normal');
+      const fbEyesHappy = document.getElementById('fb-eyes-happy');
+      const fbEyesTicklish = document.getElementById('fb-eyes-ticklish');
+      const fbCheekL = document.getElementById('fb-cheek-l');
+      const fbCheekR = document.getElementById('fb-cheek-r');
+      const soundToggle = document.getElementById('sound-toggle');
+      const soundIcon = document.getElementById('sound-icon');
+      const soundLabel = document.getElementById('sound-label');
+      const timeButtons = document.querySelectorAll('.time-btn');
+
+      // --- 差分画像の読み込み失敗時（プレビュー環境など）にフォールバックSVGを表示 ---
+      let imageErrorDetected = false;
+      function activateFallback() {
+        if (imageErrorDetected) return;
+        imageErrorDetected = true;
+        imgNormal.style.display = 'none';
+        imgHappy.style.display = 'none';
+        imgTicklish.style.display = 'none';
+        fallbackStage.classList.remove('hidden');
+      }
+      imgNormal.addEventListener('error', activateFallback);
+      imgHappy.addEventListener('error', activateFallback);
+      imgTicklish.addEventListener('error', activateFallback);
+
+      // 3枚の事前プリロード
+      ['marshmallow_normal.jpg', 'marshmallow_happy.jpg', 'marshmallow_ticklish.jpg'].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      // --- 時間帯テーマ設定（初期は端末の現在時刻） ---
+      function setTimeTheme(theme) {
+        document.body.setAttribute('data-time', theme);
+        timeButtons.forEach((btn) => {
+          const active = btn.dataset.setTime === theme;
+          btn.style.background = active
+            ? (theme === 'night' ? 'rgba(255,255,255,0.22)' : 'rgba(111,78,55,0.14)')
+            : 'transparent';
+          btn.style.fontWeight = active ? '700' : '400';
+        });
+      }
+
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 10) setTimeTheme('morning');
+      else if (hour >= 10 && hour < 16) setTimeTheme('noon');
+      else if (hour >= 16 && hour < 19) setTimeTheme('evening');
+      else setTimeTheme('night');
+
+      timeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setTimeTheme(btn.dataset.setTime));
+      });
+
+      // --- 静かなささやきメッセージ ---
+      const idleMessages = [
+        '何もしない時間でも、大丈夫。',
+        'ゆっくり、深呼吸してみよう。',
+        '今日ここにいるだけで、もう十分だよ。',
+        '温かい飲み物、ひとくちどうかな？'
+      ];
+      let idleIdx = 0;
+
+      function updateStatusText(text) {
+        if (statusMsg.textContent === text) return;
+        statusMsg.style.opacity = '0';
+        setTimeout(() => {
+          statusMsg.textContent = text;
+          statusMsg.style.opacity = '0.85';
+        }, 220);
+      }
+
+      setInterval(() => {
+        if (currentMood === 'normal' && !isPetting) {
+          idleIdx = (idleIdx + 1) % idleMessages.length;
+          updateStatusText(idleMessages[idleIdx]);
+        }
+      }, 9500);
+
+      // --- 表情切り替え（画像クロスフェード＋フォールバックSVG連動） ---
+      function setMood(newMood) {
+        if (currentMood === newMood) return;
+        currentMood = newMood;
+
+        imgNormal.classList.toggle('is-active', newMood === 'normal');
+        imgHappy.classList.toggle('is-active', newMood === 'happy');
+        imgTicklish.classList.toggle('is-active', newMood === 'ticklish');
+
+        // フォールバックSVG側も連動
+        fbEyesNormal.style.opacity = newMood === 'normal' ? '1' : '0';
+        fbEyesHappy.style.opacity = newMood === 'happy' ? '1' : '0';
+        fbEyesTicklish.style.opacity = newMood === 'ticklish' ? '1' : '0';
+        const cheekOp = newMood === 'happy' ? '0.68' : '0.25';
+        fbCheekL.style.opacity = cheekOp;
+        fbCheekR.style.opacity = cheekOp;
+
+        if (newMood === 'happy') {
+          updateStatusText('ゴロゴロ…いい気持ち。');
+        } else if (newMood === 'ticklish') {
+          updateStatusText('もう少しゆっくりなでてほしいみたい…');
+          petWrapper.classList.remove('cat-wiggle');
+          void petWrapper.offsetWidth;
+          petWrapper.classList.add('cat-wiggle');
+        } else {
+          updateStatusText(idleMessages[idleIdx]);
+        }
+      }
+
+      // --- Web Audio API：やさしいゴロゴロ音（外部音声不要・振動なし） ---
+      let audioCtx = null;
+      let purrGain = null;
+      let soundEnabled = false;
+
+      function initPurrAudio() {
+        if (audioCtx) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        audioCtx = new AudioContextClass();
+
+        // 低く温かいノイズバッファを作成
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.025 * white) / 1.025;
+          lastOut = output[i];
+          output[i] *= 2.8;
+        }
+
+        const noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        noiseSource.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 140;
+
+        // 22Hz前後のLFOで「ゴロゴロ…」の心地よい揺らぎを合成
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.value = 22;
+        lfoGain.gain.value = 0.045;
+
+        const modGain = audioCtx.createGain();
+        modGain.gain.value = 0.07;
+
+        purrGain = audioCtx.createGain();
+        purrGain.gain.value = 0.0;
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(modGain.gain);
+        noiseSource.connect(filter);
+        filter.connect(modGain);
+        modGain.connect(purrGain);
+        purrGain.connect(audioCtx.destination);
+
+        noiseSource.start();
+        lfo.start();
+      }
+
+      function setPurrVolume(target) {
+        if (!audioCtx || !purrGain) return;
+        const now = audioCtx.currentTime;
+        purrGain.gain.cancelScheduledValues(now);
+        purrGain.gain.setTargetAtTime(soundEnabled ? target : 0, now, 0.2);
+      }
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          initPurrAudio();
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          soundIcon.textContent = '🔊';
+          soundLabel.textContent = 'ゴロゴロ音 ON';
+          soundToggle.setAttribute('aria-pressed', 'true');
+        } else {
+          setPurrVolume(0);
+          soundIcon.textContent = '🔇';
+          soundLabel.textContent = 'ゴロゴロ音 OFF';
+          soundToggle.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      // --- ふわりと浮かぶハート＆光の粒 ---
+      function spawnParticle(x, y) {
+        const now = Date.now();
+        if (now < particleCooldown) return;
+        particleCooldown = now + 260;
+
+        const el = document.createElement('span');
+        el.className = 'floating-particle';
+        const symbols = ['♡', '✦', '·', '◌'];
+        const chosen = symbols[Math.floor(Math.random() * symbols.length)];
+        el.textContent = chosen;
+        el.style.left = `${x}px`;
+        el.style.top = `${y - 12}px`;
+        el.style.color = chosen === '♡' ? '#E8959B' : '#F4C874';
+        el.style.fontSize = `${14 + Math.random() * 10}px`;
+        el.style.setProperty('--drift', `${(Math.random() - 0.5) * 42}px`);
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1900);
+      }
+
+      // --- ポインター／タッチ操作（速度判定のみ・振動なし） ---
+      function handleStart(x, y) {
+        isPetting = true;
+        lastX = x;
+        lastY = y;
+        lastTime = Date.now();
+        petHint.style.opacity = '0';
+        clearTimeout(idleTimer);
+      }
+
+      function handleMove(x, y) {
+        if (!isPetting) return;
+        const now = Date.now();
+        const dt = Math.max(now - lastTime, 16);
+        const dist = Math.hypot(x - lastX, y - lastY);
+        const instantSpeed = dist / dt; // px / ms
+
+        smoothedSpeed = smoothedSpeed * 0.65 + instantSpeed * 0.35;
+        lastX = x;
+        lastY = y;
+        lastTime = now;
+
+        clearTimeout(idleTimer);
+
+        if (smoothedSpeed > 0.95) {
+          setMood('ticklish');
+          setPurrVolume(0);
+        } else if (dist > 1.5) {
+          setMood('happy');
+          setPurrVolume(0.75);
+          spawnParticle(x, y);
+        }
+
+        idleTimer = setTimeout(() => {
+          smoothedSpeed = 0;
+          setMood('normal');
+          setPurrVolume(0);
+        }, 1200);
+      }
+
+      function handleEnd() {
+        isPetting = false;
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          smoothedSpeed = 0;
+          setMood('normal');
+          setPurrVolume(0);
+        }, 900);
+      }
+
+      petZone.addEventListener('pointerdown', (e) => {
+        petZone.setPointerCapture(e.pointerId);
+        handleStart(e.clientX, e.clientY);
+      });
+      petZone.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY));
+      petZone.addEventListener('pointerup', handleEnd);
+      petZone.addEventListener('pointercancel', handleEnd);
+
+      // --- オープンチャット案内モーダル ---
+      const modal = document.getElementById('atelier-modal');
+      const openBtn = document.getElementById('open-atelier-btn');
+      const closeBtn = document.getElementById('close-modal-btn');
+      const copyBtn = document.getElementById('copy-code-btn');
+      const copyFeedback = document.getElementById('copy-feedback');
+
+      openBtn.addEventListener('click', () => {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+      });
+      closeBtn.addEventListener('click', () => {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.add('opacity-0', 'pointer-events-none');
+      });
+
+      // 参加コードのワンタップコピー（iframe環境でも確実に動くfallback付き）
+      copyBtn.addEventListener('click', () => {
+        const codeText = 'hidamari';
+        const showFeedback = () => {
+          copyFeedback.style.opacity = '1';
+          copyBtn.textContent = 'コピー済';
+          setTimeout(() => {
+            copyFeedback.style.opacity = '0';
+            copyBtn.textContent = 'コピー';
+          }, 2200);
+        };
+
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = codeText;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showFeedback();
+        } catch (err) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(showFeedback).catch(() => {});
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
